@@ -1,0 +1,45 @@
+.app-shell {
+  min-height: 100dvh;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--color-bg);
+}
+
+.app-viewport {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100dvh;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 60% at 50% -10%, var(--color-neutral-900) 0%, var(--color-bg) 55%);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: max(28px, env(safe-area-inset-top)) 24px calc(120px + env(safe-area-inset-bottom));
+  animation: fadeUp .38s cubic-bezier(.2,.7,.2,1);
+}
+
+.screen-onboard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: max(40px, env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));
+  animation: fadeUp .4s cubic-bezier(.2,.7,.2,1);
+}
+
+@media (min-width: 461px) {
+  .app-viewport {
+    margin: 28px 0;
+    min-height: calc(100vh - 56px);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+}

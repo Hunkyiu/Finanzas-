@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="./nocturne.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+body{margin:0;background:var(--color-bg);display:flex;justify-content:center;align-items:flex-start;padding:28px 0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes growX{from{transform:scaleX(0)}}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+<div style="height:100%;position:relative;display:flex;flex-direction:column;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);overflow:hidden">
+
+<sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;flex-direction:column;padding:64px 28px 40px;animation:fadeUp .4s cubic-bezier(.2,.7,.2,1)">
+  <div style="display:flex;justify-content:flex-end"><div onClick="{{ skipOb }}" style="font-size:13px;color:var(--color-neutral-500);cursor:pointer;padding:8px">Saltar</div></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px">
+    <i class="{{ obIcon }}" style="font-size:52px;color:var(--color-accent)"></i>
+    <div>
+      <div style="width:40px;height:2px;background:var(--color-accent);margin-bottom:18px"></div>
+      <h2 style="font-size:29px;margin:0 0 10px;letter-spacing:-.015em">{{ obTitle }}</h2>
+      <p style="font-size:15px;line-height:1.55;color:var(--color-neutral-400);margin:0;max-width:280px">{{ obBody }}</p>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:7px">
+      <sc-for list="{{ obDots }}" as="d" hint-placeholder-count="3">
+        <div style="width:{{ d.w }};height:6px;border-radius:3px;background:{{ d.bg }};transition:all .35s cubic-bezier(.2,.7,.2,1)"></div>
+      </sc-for>
+    </div>
+    <button class="btn btn-primary" onClick="{{ obNext }}" style="min-height:44px;padding-inline:22px">{{ obCta }} <i class="ph ph-arrow-right"></i></button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isInicio }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow-y:auto;padding:62px 22px 120px;animation:fadeUp .38s cubic-bezier(.2,.7,.2,1)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <h4 style="font-size:21px;margin:0">Hola, Dani</h4>
+      <div style="font-size:12.5px;color:var(--color-neutral-500);margin-top:2px">Agosto 2026</div>
+    </div>
+    <div onClick="{{ toggleOculto }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-neutral-400)" style-hover="color:var(--color-accent)"><i class="{{ eyeIcon }}" style="font-size:20px"></i></div>
+  </div>
+
+  <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent);margin-bottom:8px">Balance del mes</div>
+  <div style="font-size:40px;font-weight:500;letter-spacing:-.02em;font-family:var(--font-heading);margin-bottom:20px">{{ balanceStr }}</div>
+
+  <div class="card elev-sm" style="padding:18px;gap:14px;margin-bottom:12px">
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px">
+        <span style="color:var(--color-neutral-400)">Ingresos</span>
+        <span style="font-weight:500;color:var(--color-accent-300)">{{ ingresosStr }}</span>
+      </div>
+      <div style="height:6px;border-radius:3px;background:var(--color-neutral-900);overflow:hidden">
+        <div style="height:100%;border-radius:3px;background:var(--color-accent);width:100%;transform-origin:left;animation:growX 1s cubic-bezier(.3,.7,.2,1)"></div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px">
+        <span style="color:var(--color-neutral-400)">Gastos</span>
+        <span style="font-weight:500">{{ gastosStr }}</span>
+      </div>
+      <div style="height:6px;border-radius:3px;background:var(--color-neutral-900);overflow:hidden">
+        <div style="height:100%;border-radius:3px;background:var(--color-neutral-600);width:{{ gastoPctW }};transform-origin:left;animation:growX 1s cubic-bezier(.3,.7,.2,1)"></div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--color-neutral-500)">Gastas el {{ gastoPct }} de lo que ingresas · ahorras {{ ahorroPct }}</div>
+  </div>
+
+  <div onClick="{{ goBancos }}" class="card elev-sm" style="padding:18px;flex-direction:row;align-items:center;gap:14px;cursor:pointer;margin-bottom:26px;transition:transform .15s" style-active="transform:scale(.98)">
+    <div style="width:40px;height:40px;border-radius:var(--radius-md);background:var(--color-accent-900);display:flex;align-items:center;justify-content:center;flex:none"><i class="ph ph-credit-card" style="font-size:20px;color:var(--color-accent-300)"></i></div>
+    <div style="flex:1">
+      <div style="font-size:12.5px;color:var(--color-neutral-500)">Deuda en tarjetas · 6 bancos</div>
+      <div style="font-size:18px;font-weight:500;font-family:var(--font-heading);margin-top:1px">{{ deudaStr }}</div>
+    </div>
+    <i class="ph ph-caret-right" style="color:var(--color-neutral-600)"></i>
+  </div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px">
+    <h6 style="margin:0;color:var(--color-neutral-500)">Recientes</h6>
+    <div onClick="{{ goMovs }}" style="font-size:12.5px;color:var(--color-accent);cursor:pointer;padding:6px 0 6px 12px">Ver todo</div>
+  </div>
+  <div style="display:flex;flex-direction:column">
+    <sc-for list="{{ recientes }}" as="t" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:13px;padding:12px 0;background:linear-gradient(to right,transparent,var(--color-divider) 48px,var(--color-divider) calc(100% - 48px),transparent) no-repeat bottom / 100% 1px">
+        <div style="width:38px;height:38px;border-radius:var(--radius-md);background:{{ t.chipBg }};display:flex;align-items:center;justify-content:center;flex:none"><i class="{{ t.icon }}" style="font-size:18px;color:{{ t.chipFg }}"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:500">{{ t.name }}</div>
+          <div style="font-size:11.5px;color:var(--color-neutral-500);margin-top:1px">{{ t.sub }}</div>
+        </div>
+        <div style="font-size:14px;font-weight:500;font-family:var(--font-heading);color:{{ t.amtColor }}">{{ t.amtStr }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMovs }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow-y:auto;padding:62px 22px 120px;animation:fadeUp .38s cubic-bezier(.2,.7,.2,1)">
+  <h4 style="font-size:21px;margin:0 0 16px">Movimientos</h4>
+  <div class="seg" style="display:flex;margin-bottom:20px">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+      <div onClick="{{ f.tap }}" style="flex:1;display:flex;justify-content:center;padding:10px 0;font-size:13px;cursor:pointer;color:{{ f.fg }};box-shadow:{{ f.sh }};transition:all .25s">{{ f.label }}</div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+      <div style="animation:popIn .35s cubic-bezier(.2,.7,.2,1)">
+        <h6 style="color:var(--color-neutral-500);margin:0 0 4px">{{ g.label }}</h6>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ g.items }}" as="t" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:13px;padding:12px 0;background:linear-gradient(to right,transparent,var(--color-divider) 48px,var(--color-divider) calc(100% - 48px),transparent) no-repeat bottom / 100% 1px">
+              <div style="width:38px;height:38px;border-radius:var(--radius-md);background:{{ t.chipBg }};display:flex;align-items:center;justify-content:center;flex:none"><i class="{{ t.icon }}" style="font-size:18px;color:{{ t.chipFg }}"></i></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14px;font-weight:500">{{ t.name }}</div>
+                <div style="font-size:11.5px;color:var(--color-neutral-500);margin-top:1px">{{ t.sub }}</div>
+              </div>
+              <div style="font-size:14px;font-weight:500;font-family:var(--font-heading);color:{{ t.amtColor }}">{{ t.amtStr }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCats }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow-y:auto;padding:62px 22px 120px;animation:fadeUp .38s cubic-bezier(.2,.7,.2,1)">
+  <h4 style="font-size:21px;margin:0 0 4px">Categorías</h4>
+  <div style="font-size:12.5px;color:var(--color-neutral-500);margin-bottom:20px">Gasto de agosto por tipo</div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{ catRows }}" as="c" hint-placeholder-count="6">
+      <div class="card elev-sm" style="padding:15px 16px;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:38px;height:38px;border-radius:var(--radius-md);background:var(--color-accent-900);display:flex;align-items:center;justify-content:center;flex:none"><i class="{{ c.icon }}" style="font-size:18px;color:var(--color-accent-300)"></i></div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:500">{{ c.n }}</div>
+            <div style="font-size:11.5px;color:var(--color-neutral-500)">{{ c.movs }} movimientos</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:500;font-family:var(--font-heading)">{{ c.spentStr }}</div>
+            <div style="font-size:11px;color:var(--color-neutral-500)">{{ c.share }} del gasto</div>
+          </div>
+        </div>
+        <div style="height:5px;border-radius:3px;background:var(--color-neutral-900);overflow:hidden">
+          <div style="height:100%;border-radius:3px;background:var(--color-accent-600);width:{{ c.shareW }};transform-origin:left;animation:growX .9s cubic-bezier(.3,.7,.2,1)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBancos }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow-y:auto;padding:62px 22px 120px;animation:fadeUp .38s cubic-bezier(.2,.7,.2,1)">
+  <h4 style="font-size:21px;margin:0 0 4px">Bancos y tarjetas</h4>
+  <div style="font-size:12.5px;color:var(--color-neutral-500);margin-bottom:20px">Debes <span style="color:var(--color-text);font-weight:500">{{ deudaStr }}</span> en 6 tarjetas de crédito</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">
+    <sc-for list="{{ bancos }}" as="b" hint-placeholder-count="6">
+      <div class="card elev-sm" style="padding:16px;gap:12px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div style="width:34px;height:34px;border-radius:var(--radius-sm);background:var(--color-neutral-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--color-neutral-200);flex:none">{{ b.mark }}</div>
+          <div style="flex:1;font-size:14.5px;font-weight:500">{{ b.n }}</div>
+          <span class="{{ b.tagCls }}">{{ b.tagTxt }}</span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <div>
+            <div style="font-size:11px;color:var(--color-neutral-500)">Deuda actual</div>
+            <div style="font-size:21px;font-weight:500;font-family:var(--font-heading);letter-spacing:-.01em">{{ b.debtStr }}</div>
+          </div>
+          <div style="text-align:right;font-size:11.5px;color:var(--color-neutral-500)">Corte<br><span style="color:var(--color-neutral-300);font-weight:500">{{ b.corte }}</span></div>
+        </div>
+        <div>
+          <div style="height:5px;border-radius:3px;background:var(--color-neutral-900);overflow:hidden;margin-bottom:6px">
+            <div style="height:100%;border-radius:3px;background:var(--color-accent);width:{{ b.pctW }};transform-origin:left;animation:growX .9s cubic-bezier(.3,.7,.2,1)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-neutral-500)">
+            <span>{{ b.pct }} del límite {{ b.limitStr }}</span>
+            <span>Pago mínimo {{ b.minStr }}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-primary" onClick="{{ b.pay }}" style="min-height:38px;font-size:13px">{{ b.payTxt }}</button>
+          <sc-if value="{{ b.paid }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--color-accent-300);animation:popIn .3s"><i class="ph ph-check-circle"></i> Pago registrado</span></sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <h6 style="color:var(--color-neutral-500);margin:0 0 8px">Débito</h6>
+  <div style="display:flex;flex-direction:column">
+    <sc-for list="{{ debitos }}" as="d" hint-placeholder-count="2">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;background:linear-gradient(to right,transparent,var(--color-divider) 48px,var(--color-divider) calc(100% - 48px),transparent) no-repeat bottom / 100% 1px">
+        <div style="width:34px;height:34px;border-radius:var(--radius-sm);background:var(--color-neutral-800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--color-neutral-200);flex:none">{{ d.mark }}</div>
+        <div style="flex:1;font-size:14px;font-weight:500">{{ d.n }}</div>
+        <div style="font-size:14px;font-weight:500;font-family:var(--font-heading);color:var(--color-accent-300)">{{ d.saldoStr }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPresup }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;overflow-y:auto;padding:62px 22px 120px;animation:fadeUp .38s cubic-bezier(.2,.7,.2,1)">
+  <h4 style="font-size:21px;margin:0 0 4px">Presupuestos</h4>
+  <div style="font-size:12.5px;color:var(--color-neutral-500);margin-bottom:18px">{{ presupUsado }} usado de {{ presupTotalStr }}</div>
+  <div style="height:8px;border-radius:4px;background:var(--color-neutral-900);overflow:hidden;margin-bottom:26px">
+    <div style="height:100%;border-radius:4px;background:var(--color-accent);width:{{ presupW }};transform-origin:left;animation:growX 1s cubic-bezier(.3,.7,.2,1)"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <sc-for list="{{ presupRows }}" as="p" hint-placeholder-count="6">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+          <i class="{{ p.icon }}" style="font-size:17px;color:var(--color-accent-300)"></i>
+          <div style="flex:1;font-size:14px;font-weight:500">{{ p.n }}</div>
+          <sc-if value="{{ p.over }}" hint-placeholder-val="{{ false }}"><span class="tag tag-outline">Excedido</span></sc-if>
+          <div style="font-size:12px;color:var(--color-neutral-500)">{{ p.detail }}</div>
+        </div>
+        <div style="height:5px;border-radius:3px;background:var(--color-neutral-900);overflow:hidden">
+          <div style="height:100%;border-radius:3px;background:{{ p.barColor }};width:{{ p.w }};transform-origin:left;animation:growX .9s cubic-bezier(.3,.7,.2,1)"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--color-neutral-500);margin-top:5px">{{ p.resto }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ navVisible }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:10px;animation:popIn .4s cubic-bezier(.2,.7,.2,1);z-index:5">
+  <div style="display:flex;align-items:center;padding:4px;border-radius:999px;background:color-mix(in srgb, var(--color-surface) 88%, transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow-md)">
+    <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
+      <div onClick="{{ n.tap }}" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;color:{{ n.fg }};background:{{ n.bg }};transition:all .25s cubic-bezier(.2,.7,.2,1)" style-hover="color:var(--color-accent)"><i class="{{ n.icon }}" style="font-size:21px"></i></div>
+    </sc-for>
+  </div>
+  <div onClick="{{ openSheet }}" style="width:54px;height:54px;border-radius:50%;border:1px solid var(--color-accent);color:var(--color-accent);display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb, var(--color-surface) 88%, transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow-md);transition:all .2s" style-hover="background:color-mix(in srgb, var(--color-accent) 14%, transparent)" style-active="transform:scale(.92)"><i class="ph ph-plus" style="font-size:23px"></i></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:color-mix(in srgb, var(--color-neutral-900) 60%, transparent);backdrop-filter:blur(3px);animation:fadeIn .25s;z-index:9"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:14px 22px 30px;animation:sheetUp .4s cubic-bezier(.32,.72,.24,1)">
+  <div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto 16px"></div>
+  <div class="seg" style="display:flex;margin-bottom:14px">
+    <sc-for list="{{ tipos }}" as="tp" hint-placeholder-count="2">
+      <div onClick="{{ tp.tap }}" style="flex:1;display:flex;justify-content:center;padding:10px 0;font-size:13px;cursor:pointer;color:{{ tp.fg }};box-shadow:{{ tp.sh }};transition:all .25s">{{ tp.label }}</div>
+    </sc-for>
+  </div>
+  <div style="text-align:center;font-size:38px;font-weight:500;font-family:var(--font-heading);letter-spacing:-.02em;padding:6px 0 14px;color:{{ amtDispColor }}">{{ amtDisp }}</div>
+  <div class="noscroll" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:2px">
+    <sc-for list="{{ catChips }}" as="cc" hint-placeholder-count="6">
+      <div onClick="{{ cc.tap }}" style="flex:none;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:12.5px;cursor:pointer;border:1px solid {{ cc.bc }};color:{{ cc.fg }};background:{{ cc.bg }};transition:all .2s"><i class="{{ cc.icon }}" style="font-size:15px"></i>{{ cc.n }}</div>
+    </sc-for>
+  </div>
+  <div class="noscroll" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:14px">
+    <sc-for list="{{ bankChips }}" as="bc" hint-placeholder-count="6">
+      <div onClick="{{ bc.tap }}" style="flex:none;padding:7px 13px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid {{ bc.bc }};color:{{ bc.fg }};background:{{ bc.bg }};transition:all .2s">{{ bc.n }}</div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">
+    <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+      <div onClick="{{ k.tap }}" style="height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md);font-size:19px;font-weight:500;cursor:pointer;color:var(--color-text);transition:background .15s" style-hover="background:color-mix(in srgb, var(--color-text) 7%, transparent)" style-active="background:color-mix(in srgb, var(--color-text) 14%, transparent)">{{ k.label }}</div>
+    </sc-for>
+  </div>
+  <button class="btn btn-primary btn-block" onClick="{{ saveTxn }}" style="min-height:48px;font-size:15px">Guardar {{ tipoLabel }}</button>
+</div>
+</sc-if>
+
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:460,&quot;height&quot;:940},&quot;startAt&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;onboarding&quot;,&quot;inicio&quot;],&quot;default&quot;:&quot;onboarding&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;saldoOculto&quot;:{&quot;editor&quot;:null,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { screen: null, ob: 0, filter: 'Todos', oculto: false, sheet: false, tipo: 'gasto', amt: '', cat: 'comida', bank: 'Nu', paid: {}, extra: [] };
+  CATS = [
+    { id: 'comida', n: 'Comida', icon: 'ph ph-fork-knife', spent: 5840, budget: 7000, movs: 24 },
+    { id: 'hogar', n: 'Hogar', icon: 'ph ph-house-line', spent: 6200, budget: 6500, movs: 3 },
+    { id: 'ocio', n: 'Ocio', icon: 'ph ph-confetti', spent: 2821, budget: 2500, movs: 9 },
+    { id: 'transporte', n: 'Transporte', icon: 'ph ph-car-simple', spent: 2310, budget: 3000, movs: 18 },
+    { id: 'suscripciones', n: 'Suscripciones', icon: 'ph ph-monitor-play', spent: 1189, budget: 1200, movs: 6 },
+    { id: 'salud', n: 'Salud', icon: 'ph ph-heartbeat', spent: 980, budget: 2000, movs: 4 },
+  ];
+  BANKS = [
+    { n: 'Nu', debt: 8420, limit: 25000, corte: '12 sep', min: 420 },
+    { n: 'BBVA', debt: 15300, limit: 40000, corte: '28 ago', min: 765 },
+    { n: 'Santander', debt: 6780, limit: 30000, corte: '20 ago', min: 340 },
+    { n: 'Rappi', debt: 2150, limit: 12000, corte: '5 sep', min: 110 },
+    { n: 'Plata', debt: 1240, limit: 15000, corte: '8 sep', min: 65 },
+    { n: 'DiDi', debt: 950, limit: 10000, corte: '15 sep', min: 50 },
+  ];
+  TXNS = [
+    { name: 'Uber', cat: 'transporte', bank: 'DiDi', amt: -87.5, day: 'Hoy' },
+    { name: 'Chedraui', cat: 'comida', bank: 'BBVA', amt: -642.3, day: 'Hoy' },
+    { name: 'Spotify', cat: 'suscripciones', bank: 'Nu', amt: -129, day: 'Hoy' },
+    { name: 'Nómina', cat: null, bank: 'BBVA Débito', amt: 14250, day: 'Ayer' },
+    { name: 'Farmacia Guadalajara', cat: 'salud', bank: 'Plata', amt: -235, day: 'Ayer' },
+    { name: 'Tacos El Güero', cat: 'comida', bank: 'Nu', amt: -180, day: 'Ayer' },
+    { name: 'Renta', cat: 'hogar', bank: 'BBVA Débito', amt: -6200, day: '12 ago' },
+    { name: 'Proyecto freelance', cat: null, bank: 'Nu Débito', amt: 2000, day: '12 ago' },
+    { name: 'Gasolina', cat: 'transporte', bank: 'Santander', amt: -750, day: '12 ago' },
+    { name: 'Cinépolis', cat: 'ocio', bank: 'Rappi', amt: -389, day: '12 ago' },
+  ];
+  OB = [
+    { icon: 'ph ph-pencil-simple-line', t: 'Registra cada peso', b: 'Anota gastos e ingresos en segundos con el botón +. Sin cuentas, sin fricción.' },
+    { icon: 'ph ph-squares-four', t: 'Organiza por categoría y banco', b: 'Divide tus gastos por tipo y asigna cada movimiento a la tarjeta o banco que usaste.' },
+    { icon: 'ph ph-pulse', t: 'Cuida tu salud financiera', b: 'Compara ingresos contra gastos cada mes y controla cuánto debes en cada tarjeta.' },
+  ];
+  fmt(n, force) {
+    if (this.state.oculto && !force) return '$••••';
+    const neg = n < 0; const v = Math.abs(n);
+    return (neg ? '−$' : '$') + v.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  go(s) { this.setState({ screen: s }); }
+  renderVals() {
+    const S = this.state, P = this.props;
+    const screen = S.screen ?? ((P.startAt === 'inicio') ? 'inicio' : 'onboard');
+    const catById = Object.fromEntries(this.CATS.map(c => [c.id, c]));
+    const extraSum = t => S.extra.filter(e => (t === 'in' ? e.amt > 0 : e.amt < 0)).reduce((a, e) => a + Math.abs(e.amt), 0);
+    const ingresos = 28500 + extraSum('in');
+    const extraCatSpent = id => S.extra.filter(e => e.amt < 0 && e.cat === id).reduce((a, e) => a + Math.abs(e.amt), 0);
+    const cats = this.CATS.map(c => ({ ...c, spent: c.spent + extraCatSpent(c.id) }));
+    const gastos = cats.reduce((a, c) => a + c.spent, 0);
+    const balance = ingresos - gastos;
+    const deuda = this.BANKS.reduce((a, b) => a + (S.paid[b.n] ? b.debt - b.min : b.debt), 0);
+    const txns = [...S.extra, ...this.TXNS];
+    const row = t => {
+      const c = t.cat ? catById[t.cat] : null;
+      return {
+        name: t.name, icon: c ? c.icon : 'ph ph-arrow-down-left',
+        chipBg: t.amt > 0 ? 'var(--color-accent-900)' : 'var(--color-neutral-800)',
+        chipFg: t.amt > 0 ? 'var(--color-accent-300)' : 'var(--color-neutral-300)',
+        sub: (c ? c.n : 'Ingreso') + ' · ' + t.bank,
+        amtStr: (t.amt > 0 ? '+' : '') + this.fmt(t.amt),
+        amtColor: t.amt > 0 ? 'var(--color-accent-300)' : 'var(--color-text)',
+      };
+    };
+    const filtered = txns.filter(t => S.filter === 'Todos' ? true : S.filter === 'Gastos' ? t.amt < 0 : t.amt > 0);
+    const groups = ['Hoy', 'Ayer', '12 ago'].map(d => ({ label: d, items: filtered.filter(t => t.day === d).map(row) })).filter(g => g.items.length);
+    const NAV = [
+      { s: 'inicio', i: 'house' }, { s: 'movs', i: 'list-bullets' }, { s: 'cats', i: 'tag' },
+      { s: 'bancos', i: 'credit-card' }, { s: 'presup', i: 'chart-pie-slice' },
+    ];
+    const presupTotal = this.CATS.reduce((a, c) => a + c.budget, 0);
+    const ob = this.OB[S.ob];
+    return {
+      isOnboard: screen === 'onboard', isInicio: screen === 'inicio', isMovs: screen === 'movs',
+      isCats: screen === 'cats', isBancos: screen === 'bancos', isPresup: screen === 'presup',
+      navVisible: screen !== 'onboard' && !S.sheet, sheetOpen: S.sheet,
+      obIcon: ob.icon, obTitle: ob.t, obBody: ob.b, obCta: S.ob === 2 ? 'Empezar' : 'Continuar',
+      obDots: this.OB.map((_, i) => ({ w: i === S.ob ? '22px' : '6px', bg: i === S.ob ? 'var(--color-accent)' : 'var(--color-neutral-700)' })),
+      obNext: () => S.ob < 2 ? this.setState({ ob: S.ob + 1 }) : this.go('inicio'),
+      skipOb: () => this.go('inicio'),
+      toggleOculto: () => this.setState({ oculto: !S.oculto }),
+      eyeIcon: S.oculto ? 'ph ph-eye-slash' : 'ph ph-eye',
+      balanceStr: (balance >= 0 ? '+' : '') + this.fmt(balance),
+      ingresosStr: '+' + this.fmt(ingresos), gastosStr: this.fmt(gastos),
+      gastoPctW: Math.round(gastos / ingresos * 100) + '%',
+      gastoPct: Math.round(gastos / ingresos * 100) + '%',
+      ahorroPct: Math.max(0, Math.round(balance / ingresos * 100)) + '%',
+      deudaStr: this.fmt(deuda),
+      goBancos: () => this.go('bancos'), goMovs: () => this.go('movs'),
+      recientes: txns.slice(0, 4).map(row),
+      filters: ['Todos', 'Gastos', 'Ingresos'].map(f => ({
+        label: f, tap: () => this.setState({ filter: f }),
+        fg: S.filter === f ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+        sh: S.filter === f ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
+      })),
+      groups,
+      catRows: cats.map(c => ({ ...c, spentStr: this.fmt(c.spent), share: Math.round(c.spent / gastos * 100) + '%', shareW: Math.round(c.spent / gastos * 100) + '%' })),
+      bancos: this.BANKS.map(b => {
+        const debt = S.paid[b.n] ? b.debt - b.min : b.debt;
+        return {
+          n: b.n + ' Crédito', mark: b.n.slice(0, 2).toUpperCase(), tagCls: 'tag tag-neutral', tagTxt: 'CRÉDITO',
+          debtStr: this.fmt(debt), corte: b.corte, limitStr: this.fmt(b.limit, true),
+          pct: Math.round(debt / b.limit * 100) + '%', pctW: Math.round(debt / b.limit * 100) + '%',
+          minStr: this.fmt(b.min, true), paid: !!S.paid[b.n],
+          payTxt: S.paid[b.n] ? 'Pagado' : 'Registrar pago',
+          pay: () => this.setState({ paid: { ...S.paid, [b.n]: true } }),
+        };
+      }),
+      debitos: [{ n: 'BBVA Débito', saldo: 12300 }, { n: 'Nu Débito', saldo: 4150 }].map(d => ({ n: d.n, mark: d.n.slice(0, 2).toUpperCase(), saldoStr: this.fmt(d.saldo) })),
+      presupTotalStr: this.fmt(presupTotal, true), presupUsado: this.fmt(gastos),
+      presupW: Math.min(100, Math.round(gastos / presupTotal * 100)) + '%',
+      presupRows: cats.map(c => {
+        const pct = c.spent / c.budget, over = pct > 1;
+        return {
+          n: c.n, icon: c.icon, over,
+          detail: this.fmt(c.spent) + ' / ' + this.fmt(c.budget, true),
+          w: Math.min(100, Math.round(pct * 100)) + '%',
+          barColor: over ? 'var(--color-accent-300)' : 'var(--color-accent-600)',
+          resto: over ? 'Te pasaste por ' + this.fmt(c.spent - c.budget) : 'Te quedan ' + this.fmt(c.budget - c.spent),
+        };
+      }),
+      navItems: NAV.map(n => ({
+        icon: (screen === n.s ? 'ph-fill ph-' : 'ph ph-') + n.i,
+        fg: screen === n.s ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+        bg: screen === n.s ? 'color-mix(in srgb, var(--color-accent) 13%, transparent)' : 'transparent',
+        tap: () => this.go(n.s),
+      })),
+      openSheet: () => this.setState({ sheet: true, amt: '' }),
+      closeSheet: () => this.setState({ sheet: false }),
+      tipos: [{ id: 'gasto', l: 'Gasto' }, { id: 'ingreso', l: 'Ingreso' }].map(t => ({
+        label: t.l, tap: () => this.setState({ tipo: t.id }),
+        fg: S.tipo === t.id ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+        sh: S.tipo === t.id ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
+      })),
+      amtDisp: '$' + (S.amt || '0'),
+      amtDispColor: S.amt ? 'var(--color-text)' : 'var(--color-neutral-600)',
+      tipoLabel: S.tipo,
+      catChips: this.CATS.map(c => ({
+        n: c.n, icon: c.icon, tap: () => this.setState({ cat: c.id }),
+        bc: S.cat === c.id ? 'var(--color-accent)' : 'var(--color-divider)',
+        fg: S.cat === c.id ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+        bg: S.cat === c.id ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent',
+      })),
+      bankChips: ['Nu', 'BBVA', 'Santander', 'Rappi', 'Plata', 'DiDi', 'Efectivo'].map(b => ({
+        n: b, tap: () => this.setState({ bank: b }),
+        bc: S.bank === b ? 'var(--color-accent)' : 'var(--color-divider)',
+        fg: S.bank === b ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+        bg: S.bank === b ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent',
+      })),
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => ({
+        label: k,
+        tap: () => {
+          let a = this.state.amt;
+          if (k === '⌫') a = a.slice(0, -1);
+          else if (k === '.') { if (!a.includes('.')) a = (a || '0') + '.'; }
+          else if (a.replace('.', '').length < 7) a += k;
+          this.setState({ amt: a });
+        },
+      })),
+      saveTxn: () => {
+        const v = parseFloat(S.amt);
+        if (!v) return;
+        const c = catById[S.cat];
+        this.setState({
+          extra: [{ name: S.tipo === 'gasto' ? c.n : 'Ingreso manual', cat: S.tipo === 'gasto' ? S.cat : null, bank: S.bank, amt: S.tipo === 'gasto' ? -v : v, day: 'Hoy' }, ...S.extra],
+          sheet: false, amt: '', screen: 'movs', filter: 'Todos',
+        });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
