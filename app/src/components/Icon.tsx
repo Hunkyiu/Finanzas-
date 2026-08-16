@@ -22,6 +22,8 @@ import {
   CaretRight,
   ArrowDownLeft,
   ArrowRight,
+  Trash,
+  X,
   type IconProps,
 } from '@phosphor-icons/react';
 import type { IconName } from '../data/types';
@@ -33,9 +35,7 @@ const MAP: Record<IconName, React.ComponentType<IconProps>> = {
   'car-simple': CarSimple,
   'monitor-play': MonitorPlay,
   heartbeat: Heartbeat,
-  'arrow-down-left': ArrowDownLeft,
-  'credit-card': CreditCard,
-  bank: Bank,
+  tag: Tag,
   'pencil-simple-line': PencilSimpleLine,
   'squares-four': SquaresFour,
   pulse: Pulse,
@@ -61,4 +61,6 @@ export {
   Bank,
   ArrowDownLeft,
   ArrowRight,
+  Trash,
+  X,
 };

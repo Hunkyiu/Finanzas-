@@ -1,11 +1,3 @@
-export type CategoryId =
-  | 'comida'
-  | 'hogar'
-  | 'ocio'
-  | 'transporte'
-  | 'suscripciones'
-  | 'salud';
-
 export type IconName =
   | 'fork-knife'
   | 'house-line'
@@ -13,32 +5,30 @@ export type IconName =
   | 'car-simple'
   | 'monitor-play'
   | 'heartbeat'
-  | 'arrow-down-left'
-  | 'credit-card'
-  | 'bank'
+  | 'tag'
   | 'pencil-simple-line'
   | 'squares-four'
   | 'pulse';
 
-export interface CategoryDef {
-  id: CategoryId;
+export interface Category {
+  id: string;
   name: string;
   icon: IconName;
-  baseSpent: number;
   budget: number;
-  baseMovs: number;
 }
 
-export interface BankDef {
+export interface CreditBank {
+  id: string;
   name: string;
-  debt: number;
+  last4: string;
   limit: number;
   corte: string;
   min: number;
-  last4: string;
+  debt: number;
 }
 
 export interface DebitAccount {
+  id: string;
   name: string;
   balance: number;
 }
@@ -46,11 +36,10 @@ export interface DebitAccount {
 export interface Txn {
   id: string;
   name: string;
-  catId: CategoryId | null;
+  catId: string | null;
   bank: string;
   amount: number;
   date: string;
-  isSeed?: boolean;
 }
 
 export interface OnboardingStep {

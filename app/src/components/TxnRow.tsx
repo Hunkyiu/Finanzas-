@@ -1,14 +1,14 @@
 import type { CSSProperties } from 'react';
 import { ArrowDownLeft } from '@phosphor-icons/react';
 import { CategoryIcon } from './Icon';
-import type { CategoryDef } from '../data/types';
+import type { Category } from '../data/types';
 import { formatMoney } from '../utils/format';
 
 export interface TxnRowData {
   name: string;
   sub: string;
   amount: number;
-  category: CategoryDef | null;
+  category: Category | null;
 }
 
 export function TxnRow({

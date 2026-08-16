@@ -7,7 +7,7 @@ import { toRowData } from '../utils/txn';
 import type { Screen } from '../data/types';
 
 export function Inicio({ navigate }: { navigate: (s: Screen) => void }) {
-  const { oculto, toggleOculto, balance, ingresos, gastos, ahorroPct, deudaTotal, banks, flow, transactions } =
+  const { oculto, toggleOculto, balance, ingresos, gastos, ahorroPct, deudaTotal, banks, flow, transactions, categories } =
     useFinance();
 
   const spark = useMemo(() => {
@@ -29,11 +29,9 @@ export function Inicio({ navigate }: { navigate: (s: Screen) => void }) {
       [...transactions]
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
         .slice(0, 4)
-        .map(toRowData),
-    [transactions],
+        .map((t) => toRowData(t, categories)),
+    [transactions, categories],
   );
-
-  const debtBankCount = banks.length;
 
   return (
     <div className="screen noscroll">
@@ -122,33 +120,45 @@ export function Inicio({ navigate }: { navigate: (s: Screen) => void }) {
         </div>
       </div>
 
-      <div
-        onClick={() => navigate('bancos')}
-        className="hr-row-top hr-row-bottom"
-        style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '16px 0', marginTop: 16, cursor: 'pointer' }}
-      >
-        <CreditCard size={20} color="var(--color-accent)" />
-        <div style={{ flex: 1 }}>
-          <span style={{ fontSize: 13.5, color: 'var(--color-neutral-400)' }}>Deuda en {debtBankCount} tarjetas · </span>
-          <span style={{ fontSize: 13.5, fontWeight: 500 }}>{formatMoney(deudaTotal, oculto)}</span>
+      {banks.length > 0 && (
+        <div
+          onClick={() => navigate('bancos')}
+          className="hr-row-top hr-row-bottom"
+          style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '16px 0', marginTop: 16, cursor: 'pointer' }}
+        >
+          <CreditCard size={20} color="var(--color-accent)" />
+          <div style={{ flex: 1 }}>
+            <span style={{ fontSize: 13.5, color: 'var(--color-neutral-400)' }}>
+              Deuda en {banks.length} tarjeta{banks.length === 1 ? '' : 's'} ·{' '}
+            </span>
+            <span style={{ fontSize: 13.5, fontWeight: 500 }}>{formatMoney(deudaTotal, oculto)}</span>
+          </div>
+          <CaretRight color="var(--color-neutral-600)" />
         </div>
-        <CaretRight color="var(--color-neutral-600)" />
-      </div>
+      )}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 0 4px' }}>
         <h6 style={{ margin: 0, color: 'var(--color-neutral-500)' }}>Recientes</h6>
-        <div
-          onClick={() => navigate('movs')}
-          style={{ fontSize: 12.5, color: 'var(--color-accent)', cursor: 'pointer', padding: '6px 0 6px 12px', whiteSpace: 'nowrap' }}
-        >
-          Ver todo
+        {transactions.length > 0 && (
+          <div
+            onClick={() => navigate('movs')}
+            style={{ fontSize: 12.5, color: 'var(--color-accent)', cursor: 'pointer', padding: '6px 0 6px 12px', whiteSpace: 'nowrap' }}
+          >
+            Ver todo
+          </div>
+        )}
+      </div>
+      {recientes.length === 0 ? (
+        <div style={{ fontSize: 13.5, color: 'var(--color-neutral-500)', padding: '8px 0 24px' }}>
+          Aún no registras movimientos. Usa el botón + para agregar el primero.
         </div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
-        {recientes.map((t, i) => (
-          <TxnRow key={i} data={t} oculto={oculto} style={{ animation: 'popIn .45s cubic-bezier(.2,.7,.2,1) both', animationDelay: `${i * 60}ms` }} />
-        ))}
-      </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {recientes.map((t, i) => (
+            <TxnRow key={i} data={t} oculto={oculto} style={{ animation: 'popIn .45s cubic-bezier(.2,.7,.2,1) both', animationDelay: `${i * 60}ms` }} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

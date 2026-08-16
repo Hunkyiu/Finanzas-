@@ -1,4 +1,4 @@
-const PREFIX = 'finanzas:v1:';
+const PREFIX = 'finanzas:v2:';
 
 export function loadJSON<T>(key: string, fallback: T): T {
   try {

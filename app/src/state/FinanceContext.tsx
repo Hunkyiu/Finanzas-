@@ -1,18 +1,16 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { BANKS, BASE_INGRESOS, CATEGORIES, DEBIT_ACCOUNTS, FLOW_SHAPE, buildSeedTxns } from '../data/seed';
-import type { BankDef, CategoryDef, CategoryId, Txn, TxnKind } from '../data/types';
+import type { Category, CreditBank, DebitAccount, IconName, Txn, TxnKind } from '../data/types';
+import { newId } from '../utils/id';
 import { loadJSON, saveJSON } from './storage';
 
-export interface CategoryComputed extends CategoryDef {
+export interface CategoryComputed extends Category {
   spent: number;
   movs: number;
   share: number; // 0-100
 }
 
-export interface BankComputed extends BankDef {
-  currentDebt: number;
+export interface BankComputed extends CreditBank {
   pctUsed: number; // 0-100
-  paid: boolean;
 }
 
 interface FinanceContextValue {
@@ -23,38 +21,60 @@ interface FinanceContextValue {
   finishOnboarding: () => void;
 
   transactions: Txn[];
-  addTransaction: (input: { kind: TxnKind; amount: number; catId: CategoryId | null; bank: string }) => void;
+  addTransaction: (input: { kind: TxnKind; amount: number; catId: string | null; bank: string }) => void;
 
   categories: CategoryComputed[];
+  addCategory: (input: { name: string; icon: IconName; budget: number }) => void;
+  updateCategory: (id: string, input: { name: string; icon: IconName; budget: number }) => void;
+  removeCategory: (id: string) => void;
+
   ingresos: number;
   gastos: number;
   balance: number;
   ahorroPct: number;
 
   banks: BankComputed[];
+  addBank: (input: { name: string; last4: string; limit: number; corte: string; min: number; debt: number }) => void;
+  removeBank: (id: string) => void;
+  recordPayment: (id: string, amount: number) => void;
   deudaTotal: number;
-  markBankPaid: (bankName: string) => void;
 
-  debitAccounts: typeof DEBIT_ACCOUNTS;
+  debitAccounts: DebitAccount[];
+  addDebitAccount: (input: { name: string; balance: number }) => void;
+  removeDebitAccount: (id: string) => void;
 
   flow: number[];
-
   presupTotal: number;
 }
 
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
+function buildMonthlyFlow(transactions: Txn[]): number[] {
+  const now = new Date();
+  const daysSoFar = now.getDate();
+  const dailyNet = new Array(daysSoFar).fill(0);
+  for (const t of transactions) {
+    const d = new Date(t.date);
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
+      dailyNet[d.getDate() - 1] += t.amount;
+    }
+  }
+  const flow = [0];
+  let running = 0;
+  for (let i = 0; i < daysSoFar; i++) {
+    running += dailyNet[i];
+    flow.push(running);
+  }
+  return flow;
+}
+
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const [oculto, setOculto] = useState(() => loadJSON('oculto', false));
   const [onboarded, setOnboarded] = useState(() => loadJSON('onboarded', false));
-  const [paid, setPaid] = useState<Record<string, boolean>>(() => loadJSON('paid', {}));
-  const [transactions, setTransactions] = useState<Txn[]>(() => {
-    const stored = loadJSON<Txn[] | null>('transactions', null);
-    if (stored && stored.length) return stored;
-    const seeded = buildSeedTxns();
-    saveJSON('transactions', seeded);
-    return seeded;
-  });
+  const [categories, setCategories] = useState<Category[]>(() => loadJSON('categories', []));
+  const [banks, setBanks] = useState<CreditBank[]>(() => loadJSON('banks', []));
+  const [debitAccounts, setDebitAccounts] = useState<DebitAccount[]>(() => loadJSON('debitAccounts', []));
+  const [transactions, setTransactions] = useState<Txn[]>(() => loadJSON('transactions', []));
 
   function toggleOculto() {
     setOculto((prev) => {
@@ -69,20 +89,76 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     saveJSON('onboarded', true);
   }
 
-  function markBankPaid(bankName: string) {
-    setPaid((prev) => {
-      const next = { ...prev, [bankName]: true };
-      saveJSON('paid', next);
+  function addCategory(input: { name: string; icon: IconName; budget: number }) {
+    setCategories((prev) => {
+      const next = [...prev, { id: newId('cat'), ...input }];
+      saveJSON('categories', next);
       return next;
     });
   }
 
-  function addTransaction(input: { kind: TxnKind; amount: number; catId: CategoryId | null; bank: string }) {
-    const cat = input.catId ? CATEGORIES.find((c) => c.id === input.catId) : null;
+  function updateCategory(id: string, input: { name: string; icon: IconName; budget: number }) {
+    setCategories((prev) => {
+      const next = prev.map((c) => (c.id === id ? { ...c, ...input } : c));
+      saveJSON('categories', next);
+      return next;
+    });
+  }
+
+  function removeCategory(id: string) {
+    setCategories((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      saveJSON('categories', next);
+      return next;
+    });
+  }
+
+  function addBank(input: { name: string; last4: string; limit: number; corte: string; min: number; debt: number }) {
+    setBanks((prev) => {
+      const next = [...prev, { id: newId('bank'), ...input }];
+      saveJSON('banks', next);
+      return next;
+    });
+  }
+
+  function removeBank(id: string) {
+    setBanks((prev) => {
+      const next = prev.filter((b) => b.id !== id);
+      saveJSON('banks', next);
+      return next;
+    });
+  }
+
+  function recordPayment(id: string, amount: number) {
+    setBanks((prev) => {
+      const next = prev.map((b) => (b.id === id ? { ...b, debt: Math.max(0, b.debt - amount) } : b));
+      saveJSON('banks', next);
+      return next;
+    });
+  }
+
+  function addDebitAccount(input: { name: string; balance: number }) {
+    setDebitAccounts((prev) => {
+      const next = [...prev, { id: newId('debit'), ...input }];
+      saveJSON('debitAccounts', next);
+      return next;
+    });
+  }
+
+  function removeDebitAccount(id: string) {
+    setDebitAccounts((prev) => {
+      const next = prev.filter((a) => a.id !== id);
+      saveJSON('debitAccounts', next);
+      return next;
+    });
+  }
+
+  function addTransaction(input: { kind: TxnKind; amount: number; catId: string | null; bank: string }) {
+    const cat = input.catId ? categories.find((c) => c.id === input.catId) : null;
     const signedAmount = input.kind === 'gasto' ? -Math.abs(input.amount) : Math.abs(input.amount);
     const txn: Txn = {
-      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: input.kind === 'gasto' ? (cat?.name ?? 'Gasto') : 'Ingreso manual',
+      id: newId('txn'),
+      name: input.kind === 'gasto' ? (cat?.name ?? 'Gasto') : 'Ingreso',
       catId: input.kind === 'gasto' ? input.catId : null,
       bank: input.bank,
       amount: signedAmount,
@@ -93,35 +169,41 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       saveJSON('transactions', next);
       return next;
     });
+    setBanks((prev) => {
+      const idx = prev.findIndex((b) => b.name === input.bank);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      next[idx] = { ...next[idx], debt: Math.max(0, next[idx].debt - signedAmount) };
+      saveJSON('banks', next);
+      return next;
+    });
+    setDebitAccounts((prev) => {
+      const idx = prev.findIndex((a) => a.name === input.bank);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      next[idx] = { ...next[idx], balance: next[idx].balance + signedAmount };
+      saveJSON('debitAccounts', next);
+      return next;
+    });
   }
 
   const value = useMemo<FinanceContextValue>(() => {
-    const userTxns = transactions.filter((t) => !t.isSeed);
-    const extraSpentByCat = (id: CategoryId) =>
-      userTxns.filter((t) => t.amount < 0 && t.catId === id).reduce((a, t) => a + Math.abs(t.amount), 0);
-    const extraIngresos = userTxns.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
-
-    const ingresos = BASE_INGRESOS + extraIngresos;
-    const categoriesRaw = CATEGORIES.map((c) => ({ ...c, spent: c.baseSpent + extraSpentByCat(c.id), movs: c.baseMovs }));
-    const gastos = categoriesRaw.reduce((a, c) => a + c.spent, 0);
-    const categories: CategoryComputed[] = categoriesRaw.map((c) => ({
-      ...c,
-      share: gastos > 0 ? Math.round((c.spent / gastos) * 100) : 0,
-    }));
+    const ingresos = transactions.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
+    const gastos = transactions.filter((t) => t.amount < 0).reduce((a, t) => a + Math.abs(t.amount), 0);
     const balance = ingresos - gastos;
     const ahorroPct = ingresos > 0 ? Math.max(0, Math.round((balance / ingresos) * 100)) : 0;
 
-    const banks: BankComputed[] = BANKS.map((b) => {
-      const isPaid = !!paid[b.name];
-      const currentDebt = isPaid ? b.debt - b.min : b.debt;
-      return { ...b, currentDebt, pctUsed: Math.round((currentDebt / b.limit) * 100), paid: isPaid };
+    const categoriesComputed: CategoryComputed[] = categories.map((c) => {
+      const catTxns = transactions.filter((t) => t.catId === c.id && t.amount < 0);
+      const spent = catTxns.reduce((a, t) => a + Math.abs(t.amount), 0);
+      return { ...c, spent, movs: catTxns.length, share: gastos > 0 ? Math.round((spent / gastos) * 100) : 0 };
     });
-    const deudaTotal = banks.reduce((a, b) => a + b.currentDebt, 0);
 
-    const flowScale = balance / FLOW_SHAPE[FLOW_SHAPE.length - 1];
-    const flow = FLOW_SHAPE.map((v) => v * flowScale);
+    const banksComputed: BankComputed[] = banks.map((b) => ({ ...b, pctUsed: b.limit > 0 ? Math.round((b.debt / b.limit) * 100) : 0 }));
+    const deudaTotal = banks.reduce((a, b) => a + b.debt, 0);
 
-    const presupTotal = CATEGORIES.reduce((a, c) => a + c.budget, 0);
+    const flow = buildMonthlyFlow(transactions);
+    const presupTotal = categories.reduce((a, c) => a + c.budget, 0);
 
     return {
       oculto,
@@ -130,20 +212,27 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       finishOnboarding,
       transactions,
       addTransaction,
-      categories,
+      categories: categoriesComputed,
+      addCategory,
+      updateCategory,
+      removeCategory,
       ingresos,
       gastos,
       balance,
       ahorroPct,
-      banks,
+      banks: banksComputed,
+      addBank,
+      removeBank,
+      recordPayment,
       deudaTotal,
-      markBankPaid,
-      debitAccounts: DEBIT_ACCOUNTS,
+      debitAccounts,
+      addDebitAccount,
+      removeDebitAccount,
       flow,
       presupTotal,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [oculto, onboarded, paid, transactions]);
+  }, [oculto, onboarded, categories, banks, debitAccounts, transactions]);
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }

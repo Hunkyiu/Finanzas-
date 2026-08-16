@@ -1,25 +1,27 @@
 import { useEffect, useState } from 'react';
 import { CategoryIcon } from './Icon';
-import { BANK_CHIPS, CATEGORIES } from '../data/seed';
-import type { CategoryId, TxnKind } from '../data/types';
+import type { TxnKind } from '../data/types';
 import { useFinance } from '../state/FinanceContext';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
 
 export function RegistroSheet({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
-  const { addTransaction } = useFinance();
+  const { addTransaction, categories, banks, debitAccounts } = useFinance();
+  const bankChips = [...banks.map((b) => b.name), ...debitAccounts.map((a) => a.name), 'Efectivo'];
+
   const [tipo, setTipo] = useState<TxnKind>('gasto');
   const [amt, setAmt] = useState('');
-  const [cat, setCat] = useState<CategoryId>(CATEGORIES[0].id);
-  const [bank, setBank] = useState(BANK_CHIPS[0]);
+  const [cat, setCat] = useState('');
+  const [bank, setBank] = useState(bankChips[0]);
 
   useEffect(() => {
     if (open) {
       setTipo('gasto');
       setAmt('');
-      setCat(CATEGORIES[0].id);
-      setBank(BANK_CHIPS[0]);
+      setCat(categories[0]?.id ?? '');
+      setBank(bankChips[0]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   if (!open) return null;
@@ -32,10 +34,12 @@ export function RegistroSheet({ open, onClose, onSaved }: { open: boolean; onClo
     });
   }
 
+  const needsCategory = tipo === 'gasto' && categories.length === 0;
+  const canSave = parseFloat(amt || '0') > 0 && !needsCategory && (tipo === 'ingreso' || !!cat);
+
   function save() {
-    const v = parseFloat(amt);
-    if (!v) return;
-    addTransaction({ kind: tipo, amount: v, catId: tipo === 'gasto' ? cat : null, bank });
+    if (!canSave) return;
+    addTransaction({ kind: tipo, amount: parseFloat(amt), catId: tipo === 'gasto' ? cat : null, bank });
     onSaved();
   }
 
@@ -102,39 +106,44 @@ export function RegistroSheet({ open, onClose, onSaved }: { open: boolean; onClo
           />
         </div>
 
-        {tipo === 'gasto' && (
-          <div className="noscroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 12, marginBottom: 2 }}>
-            {CATEGORIES.map((c) => {
-              const isSel = cat === c.id;
-              return (
-                <div
-                  key={c.id}
-                  onClick={() => setCat(c.id)}
-                  style={{
-                    flex: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '8px 13px',
-                    borderRadius: 999,
-                    fontSize: 12.5,
-                    cursor: 'pointer',
-                    border: `1px solid ${isSel ? 'var(--color-accent)' : 'var(--color-divider)'}`,
-                    color: isSel ? 'var(--color-accent)' : 'var(--color-neutral-400)',
-                    background: isSel ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent',
-                    transition: 'all .2s',
-                  }}
-                >
-                  <CategoryIcon name={c.icon} size={15} />
-                  {c.name}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {tipo === 'gasto' &&
+          (needsCategory ? (
+            <div style={{ fontSize: 12.5, color: 'var(--color-neutral-500)', padding: '0 0 12px' }}>
+              Primero crea una categoría en la pestaña Categorías.
+            </div>
+          ) : (
+            <div className="noscroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 12, marginBottom: 2 }}>
+              {categories.map((c) => {
+                const isSel = cat === c.id;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => setCat(c.id)}
+                    style={{
+                      flex: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '8px 13px',
+                      borderRadius: 999,
+                      fontSize: 12.5,
+                      cursor: 'pointer',
+                      border: `1px solid ${isSel ? 'var(--color-accent)' : 'var(--color-divider)'}`,
+                      color: isSel ? 'var(--color-accent)' : 'var(--color-neutral-400)',
+                      background: isSel ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'transparent',
+                      transition: 'all .2s',
+                    }}
+                  >
+                    <CategoryIcon name={c.icon} size={15} />
+                    {c.name}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
 
         <div className="noscroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 14 }}>
-          {BANK_CHIPS.map((b) => {
+          {bankChips.map((b) => {
             const isSel = bank === b;
             return (
               <div
@@ -181,7 +190,7 @@ export function RegistroSheet({ open, onClose, onSaved }: { open: boolean; onClo
           ))}
         </div>
 
-        <button className="btn btn-primary btn-block" onClick={save} disabled={!parseFloat(amt || '0')} style={{ minHeight: 48, fontSize: 15 }}>
+        <button className="btn btn-primary btn-block" onClick={save} disabled={!canSave} style={{ minHeight: 48, fontSize: 15 }}>
           Guardar {tipo}
         </button>
       </div>

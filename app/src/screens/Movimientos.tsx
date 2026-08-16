@@ -8,7 +8,7 @@ import type { MovFilter } from '../data/types';
 const FILTERS: MovFilter[] = ['Todos', 'Gastos', 'Ingresos'];
 
 export function Movimientos() {
-  const { transactions, oculto } = useFinance();
+  const { transactions, oculto, categories } = useFinance();
   const [filter, setFilter] = useState<MovFilter>('Todos');
 
   const groups = useMemo(() => {
@@ -26,9 +26,9 @@ export function Movimientos() {
     return Array.from(byDay.entries()).map(([key, items]) => ({
       key,
       heading: dayHeading(items[0].date),
-      items: items.map(toRowData),
+      items: items.map((t) => toRowData(t, categories)),
     }));
-  }, [transactions, filter]);
+  }, [transactions, filter, categories]);
 
   return (
     <div className="screen noscroll">

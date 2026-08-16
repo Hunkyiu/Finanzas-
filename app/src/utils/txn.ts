@@ -1,14 +1,14 @@
-import { CATEGORIES } from '../data/seed';
-import type { Txn } from '../data/types';
+import type { Category, Txn } from '../data/types';
 import type { TxnRowData } from '../components/TxnRow';
 
-const BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
-
-export function toRowData(t: Txn): TxnRowData {
-  const category = t.catId ? BY_ID[t.catId] ?? null : null;
+export function toRowData(t: Txn, categories: Category[]): TxnRowData {
+  if (!t.catId) {
+    return { name: t.name, sub: 'Ingreso · ' + t.bank, amount: t.amount, category: null };
+  }
+  const category = categories.find((c) => c.id === t.catId) ?? null;
   return {
     name: t.name,
-    sub: (category ? category.name : 'Ingreso') + ' · ' + t.bank,
+    sub: (category ? category.name : 'Categoría eliminada') + ' · ' + t.bank,
     amount: t.amount,
     category,
   };
